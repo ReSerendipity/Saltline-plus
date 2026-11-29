@@ -26271,7 +26271,8 @@ var fM = "saltline.settings.v1",
     sens: 1,
     invertY: !1,
     volume: .8,
-    fov: Pi.fov
+    fov: Pi.fov,
+    difficulty: "classic"
   },
   dM = ["low", "medium", "high", "ultra"];
 
@@ -26281,9 +26282,10 @@ function YC() {
   };
   try {
     let e = JSON.parse(localStorage.getItem(fM) || "null");
-    e && typeof e == "object" && ((e.quality === "auto" || dM.includes(e.quality)) && (i.quality = e.quality), Number.isFinite(e.sens) && (i.sens = Math.min(3, Math.max(.2, e.sens))), i.invertY = !!e.invertY, Number.isFinite(e.volume) && (i.volume = Math.min(1, Math.max(0, e.volume))), Number.isFinite(e.fov) && (i.fov = Math.min(95, Math.max(60, e.fov))))
+    e && typeof e == "object" && ((e.quality === "auto" || dM.includes(e.quality)) && (i.quality = e.quality), Number.isFinite(e.sens) && (i.sens = Math.min(3, Math.max(.2, e.sens))), i.invertY = !!e.invertY, Number.isFinite(e.volume) && (i.volume = Math.min(1, Math.max(0, e.volume))), Number.isFinite(e.fov) && (i.fov = Math.min(95, Math.max(60, e.fov))), (e.difficulty === "classic" || e.difficulty === "hardened") && (i.difficulty = e.difficulty))
   } catch {}
-  return i
+  let e = new URLSearchParams(location.search).get("difficulty");
+  return (e === "classic" || e === "hardened") && (i.difficulty = e), i
 }
 
 function Wf(i) {
@@ -26392,6 +26394,7 @@ function pM(i, e) {
       <div class="panel-b" data-pane="settings">
         <div class="row"><label id="l-q">Graphics quality</label>
           <div class="seg" role="group" aria-labelledby="l-q">${dM.map(U=>`<button data-q="${U}" aria-pressed="false">${I18N.t(U)}</button>`).join("")}</div></div>
+        <div class="row"><label id="l-difficulty">Difficulty curve</label><button class="toggle" data-act="difficulty" aria-labelledby="l-difficulty" aria-pressed="false"><i></i><span>Classic</span></button></div>
         <div class="row"><label for="s-sens">Mouse sensitivity</label><div class="slider"><input id="s-sens" type="range" min="0.2" max="3" step="0.05"><output data-o="sens"></output></div></div>
         <div class="row"><label id="l-inv">Invert Y</label><button class="toggle" data-act="invert" aria-labelledby="l-inv" aria-pressed="false"><i></i><span>Off</span></button></div>
         <div class="row"><label for="s-vol">Master volume</label><div class="slider"><input id="s-vol" type="range" min="0" max="100" step="1"><output data-o="vol"></output></div></div>
@@ -26446,8 +26449,9 @@ function pM(i, e) {
     let U = n.quality === "auto" ? i.quality && i.quality.name : n.quality;
     for (let D of r(".seg button")) D.setAttribute("aria-pressed", String(D.dataset.q === U));
     u.value = n.sens, h.value = Math.round(n.volume * 100), f.value = n.fov, o('[data-o="sens"]').textContent = n.sens.toFixed(2) + "\xD7", o('[data-o="vol"]').textContent = Math.round(n.volume * 100) + "%", o('[data-o="fov"]').textContent = Math.round(n.fov) + "\xB0";
-    let T = o('[data-act="invert"]');
-    T.setAttribute("aria-pressed", String(n.invertY)), T.querySelector("span").textContent = n.invertY ? I18N.t("On") : I18N.t("Off"), c("qnote").textContent = n.quality === "auto" ? I18N.t("Quality was picked for this device ({0}). Lower it if the frame rate struggles.", U || I18N.t("default")) : I18N.t("Quality changes apply at once; shadows and reflections may take a moment to rebuild.")
+    let T = o('[data-act="invert"]'),
+      D = o('[data-act="difficulty"]');
+    T.setAttribute("aria-pressed", String(n.invertY)), T.querySelector("span").textContent = n.invertY ? I18N.t("On") : I18N.t("Off"), D.setAttribute("aria-pressed", String(n.difficulty === "hardened")), D.querySelector("span").textContent = I18N.t(n.difficulty === "hardened" ? "Hardened" : "Classic"), c("qnote").textContent = n.quality === "auto" ? I18N.t("Quality was picked for this device ({0}). Lower it if the frame rate struggles.", U || I18N.t("default")) : I18N.t("Quality changes apply at once; shadows and reflections may take a moment to rebuild.")
   }
   u.addEventListener("input", () => {
     n.sens = +u.value, v("sens"), g(), Wf(n)
@@ -26521,7 +26525,7 @@ function pM(i, e) {
       return
     }
     let D = T.dataset.act;
-    D === "settings" ? w("settings") : D === "controls" ? w("controls") : D === "close-panel" ? S() : D === "invert" ? (n.invertY = !n.invertY, v("invertY"), g(), Wf(n)) : D === "fullscreen" ? M() : D && e[D] && e[D](U)
+    D === "settings" ? w("settings") : D === "controls" ? w("controls") : D === "close-panel" ? S() : D === "difficulty" ? (n.difficulty = n.difficulty === "hardened" ? "classic" : "hardened", g(), Wf(n)) : D === "invert" ? (n.invertY = !n.invertY, v("invertY"), g(), Wf(n)) : D === "fullscreen" ? M() : D && e[D] && e[D](U)
   }), s.addEventListener("mouseover", U => {
     let T = U.target.closest("button");
     T && U.relatedTarget && !T.contains(U.relatedTarget) && i.events.emit("ui:hover", {})
@@ -26603,6 +26607,22 @@ var Yi = {
       shield: 2,
       support: 1
     }],
+    hardenedWaves: [{
+      gull: 4,
+      hound: 2,
+      shield: 1,
+      support: 0
+    }, {
+      gull: 4,
+      hound: 3,
+      shield: 1,
+      support: 1
+    }, {
+      gull: 5,
+      hound: 4,
+      shield: 2,
+      support: 1
+    }],
     turrets: [{ x: 14.2, z: 16.4, yaw: 0 }, { x: 27.4, z: 11.6, yaw: 0 }],
     maxAlive: 9,
     spawnStagger: .85,
@@ -26666,6 +26686,7 @@ function mM(i) {
   let c = {
       time: 0,
       retries: 0,
+      difficulty: l.settings.difficulty,
       relays: [],
       cut: 0,
       allCut: !1,
@@ -26767,7 +26788,7 @@ function mM(i) {
   }
 
   function H() {
-    a(i.enemies, "clear"), a(i.fx, "clear"), a(i.combat, "reset"), a(i.weapon, "reset"), c.time = 0, c.cut = 0, c.allCut = !1, c.queue.length = 0, c.waveHot = 0, c.alertT = 0, c.pursuitT = 0, c.pursuitLeft = 0, c.contactSaid = !1, c.lowSaid = !1, c.extractHint = 0, c.used.clear(), c.relays = A().map((P, V) => {
+    a(i.enemies, "clear"), a(i.fx, "clear"), a(i.combat, "reset"), a(i.weapon, "reset"), c.time = 0, c.difficulty = l.settings.difficulty, c.cut = 0, c.allCut = !1, c.queue.length = 0, c.waveHot = 0, c.alertT = 0, c.pursuitT = 0, c.pursuitLeft = 0, c.contactSaid = !1, c.lowSaid = !1, c.extractHint = 0, c.used.clear(), c.relays = A().map((P, V) => {
       let Y = (/([a-z0-9])$/i.exec(String(P.id || "")) || [0, String.fromCharCode(65 + V)])[1].toUpperCase();
       return O(P, "live"), {
         o: P,
@@ -26937,8 +26958,9 @@ function mM(i) {
   }
 
   function F(P) {
-    let V = Yi.waves[Math.min(P, Yi.waves.length - 1)],
-      Y = [];
+    let V = c.difficulty === "hardened" ? Yi.hardenedWaves : Yi.waves;
+    V = V[Math.min(P, V.length - 1)];
+    let Y = [];
     for (let oe = 0; oe < V.gull; oe++) Y.push({
       type: "gull"
     });

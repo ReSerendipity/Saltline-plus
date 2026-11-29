@@ -151,6 +151,8 @@ saltline/
   dist/Saltline.html      # 构建产物（可直接游玩）
 ```
 
+[开发与改模说明](docs/DEVELOPMENT.md)
+
 ---
 
 ## 验收状态
