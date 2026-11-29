@@ -113,15 +113,15 @@ def main():
         if sel3 != "emp":
             failed.append(f"Digit1 expected emp, got {sel3}")
 
-        # Empty shell use via Q: message shown, charge unchanged.
+        # EMP use via Q: message shown, one charge consumed.
         before = page.evaluate("() => window.__G.gadgets.charges.emp")
         page.keyboard.press("q")
         page.wait_for_timeout(250)
         after = page.evaluate("() => window.__G.gadgets.charges.emp")
         msg = page.evaluate("() => { const m = document.querySelector('.h-msg'); return m ? m.textContent.trim() : ''; }")
         print("USE", json.dumps({"before": before, "after": after, "msg": msg}, ensure_ascii=False))
-        if before != after:
-            failed.append(f"empty shell use consumed charge: {before} -> {after}")
+        if after != before - 1:
+            failed.append(f"emp use did not consume exactly one charge: {before} -> {after}")
         if not msg:
             failed.append("empty shell use did not show hud message")
 

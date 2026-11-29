@@ -1,11 +1,20 @@
 {
   "zh": {
-    "Toggle aim": "切换瞄准"
+    "Toggle aim": "切换瞄准",
+    "Difficulty curve": "难度曲线",
+    "Classic": "经典",
+    "Hardened": "强化"
   },
   "ja": {
-    "Toggle aim": "照準切替"
+    "Toggle aim": "照準切替",
+    "Difficulty curve": "難易度カーブ",
+    "Classic": "クラシック",
+    "Hardened": "強化"
   },
   "ko": {
-    "Toggle aim": "조준 전환"
+    "Toggle aim": "조준 전환",
+    "Difficulty curve": "난이도 곡선",
+    "Classic": "클래식",
+    "Hardened": "강화"
   }
 }
