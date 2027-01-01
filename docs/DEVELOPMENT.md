@@ -16,7 +16,7 @@ Saltline-plus/
 │  │  ├─ support.json
 │  │  ├─ announce.json
 │  │  └─ controls.json
-│  ├─ vendor/three.min.js     # three.js 原样片段
+│  ├─ vendor/three.min.js     # three.js 压缩片段（仅 UUID 生成 vo() 改用 CSPRNG，见职责要点）
 │  ├─ game.js                 # 游戏主逻辑：模块、启动、主循环、敌人、武器、任务流
 │  └─ gadgets/                # 道具系统：core + 各道具定义
 │     ├─ core.js
@@ -36,6 +36,7 @@ Saltline-plus/
 - `src/i18n.js` 提供 `window.I18N`，负责语言识别、`I18N.t()`、DOM 翻译、语言按钮和 `saltline.lang` 持久化。
 - `src/i18n/*.json` 是增量词典，用于道具、公告和控制说明；英文回退为键名本身。
 - `src/vendor/three.min.js` 与 `src/game.js` 必须按原顺序拼接，二者共同构成主 IIFE。
+- `src/vendor/three.min.js` 除一处安全补丁外保持上游压缩产物原样：内部 UUID 生成函数 `vo()`（`MathUtils.generateUUID`）原本用 `Math.random()` 拼接 v4 UUID，现改为 `crypto.getRandomValues(new Uint8Array(16))` 并设置 version/variant 位，输出格式不变。这是 CodeQL `js/insecure-randomness` 12 条告警的根因；其余 `Math.random()`（向量/四元数随机采样等非安全用途）未改动。同步 `dist/Saltline.html` 必须重新执行 `node build.mjs`。
 - `src/game.js` 是压缩/美化后的大文件，包含模块工厂、`QC()` 启动流程、`setAnimationLoop` 主循环、敌人对象池、武器 profile 和任务状态机。
 - `src/gadgets/*.js` 在主 IIFE 之后执行，通过 `window.__G` 和 `window.SaltlineGadgets` 接入游戏。
 - `tools/patch-game.mjs`、`tools/patch-phase05.mjs` 是历史一次性补丁脚本，不是正常构建流程；源码已包含这些修改时不要重复运行。
